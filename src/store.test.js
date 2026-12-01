@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { readPersistedState } from "./store.js"
+import { readPersistedState, sampleStreams } from "./store.js"
 
 test("readPersistedState migrates legacy versioned projects into kind-aware standard projects", () => {
 	const raw = JSON.stringify({
@@ -117,4 +117,54 @@ test("readPersistedState drops legacy tournament projects and keeps standard one
 	assert.equal(state.projects[0].id, "project-1")
 	assert.equal(state.projects[0].kind, "standard")
 	assert.equal(state.activeProjectId, "project-1")
+})
+
+test("readPersistedState seeds popular streams on a first visit", () => {
+	const state = readPersistedState(null)
+	const project = state.projects[0]
+	const channels = project.streamIds.map(
+		(id) => state.streamsById[id].channelName,
+	)
+
+	assert.equal(state.projects.length, 1)
+	assert.deepEqual(
+		channels,
+		sampleStreams.map((sample) => sample.channelName),
+	)
+	assert.equal(new Set(project.streamIds).size, sampleStreams.length)
+	assert.equal(
+		state.streamsById[project.activeChatStreamId].platform,
+		"twitch",
+	)
+})
+
+test("readPersistedState skips popular streams when first-visit defaults are off", () => {
+	const state = readPersistedState(null, { firstVisitDefaults: false })
+
+	assert.equal(state.projects.length, 1)
+	assert.deepEqual(state.projects[0].streamIds, [])
+	assert.deepEqual(state.streamsById, {})
+})
+
+test("readPersistedState keeps a wall the user emptied empty", () => {
+	const raw = JSON.stringify({
+		version: 12,
+		streamsById: {},
+		projects: [
+			{
+				id: "project-1",
+				name: "Main View",
+				streamIds: [],
+				activeChatStreamId: null,
+				layoutMode: "auto",
+			},
+		],
+		activeProjectId: "project-1",
+		maxColumns: 3,
+	})
+
+	const state = readPersistedState(raw)
+
+	assert.deepEqual(state.projects[0].streamIds, [])
+	assert.deepEqual(state.streamsById, {})
 })

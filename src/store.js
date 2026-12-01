@@ -15,38 +15,30 @@ export function normalizeMaxColumns(maxColumns) {
 		: DEFAULT_MAX_COLUMNS
 }
 
+// Curated popular channels shown to first-time visitors (and via "Add Popular
+// Streams") so the wall demonstrates itself instead of starting empty. Lofi
+// Girl's 24/7 YouTube radio guarantees at least one live tile at any hour.
+// Lofi Girl occasionally restarts that stream under a new video id; if the
+// tile shows "Video unavailable", take the current id from youtube.com/@LofiGirl/streams.
 export const sampleStreams = [
+	{ platform: "twitch", channelName: "hasanabi", title: "HasanAbi" },
+	{ platform: "twitch", channelName: "zackrawrr", title: "zackrawrr" },
+	{ platform: "twitch", channelName: "jynxzi", title: "Jynxzi" },
+	{ platform: "twitch", channelName: "kaicenat", title: "Kai Cenat" },
+	{ platform: "twitch", channelName: "theburntpeanut", title: "TheBurntPeanut" },
 	{
-		id: crypto.randomUUID(),
-		platform: "twitch",
-		channelName: "shroud",
-		title: "Shroud",
-	},
-	{
-		id: crypto.randomUUID(),
-		platform: "twitch",
-		channelName: "pokimane",
-		title: "Pokimane",
-	},
-	{
-		id: crypto.randomUUID(),
-		platform: "twitch",
-		channelName: "tarik",
-		title: "Tarik",
-	},
-	{
-		id: crypto.randomUUID(),
 		platform: "youtube",
-		channelName: "https://www.youtube.com/watch?v=jfKfPfyJRdk",
+		channelName: "https://www.youtube.com/watch?v=rFZHOHl-L8A",
 		title: "Lofi Girl",
 	},
-	{
-		id: crypto.randomUUID(),
-		platform: "twitch",
-		channelName: "esl_csgo",
-		title: "ESL Counter-Strike",
-	},
 ]
+
+function createSampleStreams() {
+	return sampleStreams.map((sample) => ({
+		...sample,
+		id: crypto.randomUUID(),
+	}))
+}
 
 function isValidStream(stream) {
 	return (
@@ -121,6 +113,12 @@ function buildStateFromStreams(streams, options = {}) {
 
 function getFallbackState() {
 	return buildStateFromStreams([], {
+		projectName: DEFAULT_PROJECT_NAME,
+	})
+}
+
+function getFirstVisitState() {
+	return buildStateFromStreams(createSampleStreams(), {
 		projectName: DEFAULT_PROJECT_NAME,
 	})
 }
@@ -230,11 +228,15 @@ function loadVersionedState(parsed) {
 	}
 }
 
-export function readPersistedState(raw) {
-	const fallback = getFallbackState()
+// `raw` is null only when nothing has ever been saved, i.e. a first visit.
+// State is persisted on mount, so a wall the user later empties stays empty
+// instead of being refilled with the popular defaults.
+export function readPersistedState(raw, { firstVisitDefaults = true } = {}) {
 	if (!raw) {
-		return fallback
+		return firstVisitDefaults ? getFirstVisitState() : getFallbackState()
 	}
+
+	const fallback = getFallbackState()
 
 	try {
 		const parsed = JSON.parse(raw)
@@ -253,8 +255,8 @@ export function readPersistedState(raw) {
 	}
 }
 
-export function loadPersistedState() {
-	return readPersistedState(window.localStorage.getItem(STORAGE_KEY))
+export function loadPersistedState(options) {
+	return readPersistedState(window.localStorage.getItem(STORAGE_KEY), options)
 }
 
 export function persistState(state) {

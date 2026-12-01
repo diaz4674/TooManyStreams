@@ -528,11 +528,20 @@ function viewerReducer(state, action) {
 	}
 }
 
+// A first-time visitor arriving via a shared link should see just that shared
+// wall, not the popular defaults alongside it.
+function initViewerState() {
+	const isSharedLinkVisit = new URLSearchParams(window.location.search).has(
+		SHARED_PROJECT_QUERY_PARAM,
+	)
+	return loadPersistedState({ firstVisitDefaults: !isSharedLinkVisit })
+}
+
 export default function HomePage() {
 	const [viewerState, dispatch] = useReducer(
 		viewerReducer,
 		undefined,
-		loadPersistedState,
+		initViewerState,
 	)
 	const [dialogOpen, setDialogOpen] = useState(false)
 	const [editingStreamId, setEditingStreamId] = useState(null)
@@ -1290,9 +1299,10 @@ export default function HomePage() {
 								{activeProject.name} is empty. Build your wall from scratch.
 							</h2>
 							<p className="mx-auto mb-6 max-w-2xl text-slate-300/80">
-								Start by adding a Twitch or YouTube stream. Once you have a few
-								in place, you can reorder the wall and open stream chat alongside
-								the stream grid.
+								Start by adding a Twitch or YouTube stream, or load a few popular
+								channels to see how it works. Once you have a few in place, you
+								can reorder the wall and open stream chat alongside the stream
+								grid.
 							</p>
 
 							<div className="flex flex-wrap justify-center gap-3">
@@ -1303,6 +1313,14 @@ export default function HomePage() {
 								>
 									<i className="fa-solid fa-plus" />
 									Add Stream
+								</button>
+								<button
+									type="button"
+									onClick={loadSamples}
+									className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/8 px-5 py-3.5 font-bold text-white transition-all duration-300 cursor-pointer hover:-translate-y-px hover:bg-white/12"
+								>
+									<i className="fa-solid fa-fire" />
+									Load Popular Streams
 								</button>
 							</div>
 						</div>

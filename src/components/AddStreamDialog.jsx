@@ -208,7 +208,7 @@ export default function AddStreamDialog({
 							}}
 							className="border-0 rounded-2xl px-5 py-3.5 font-bold text-white bg-white/8 hover:-translate-y-px hover:bg-white/12 transition-all duration-300 cursor-pointer"
 						>
-							Add Sample Streams
+							Add Popular Streams
 						</button>
 						<button
 							type="submit"
