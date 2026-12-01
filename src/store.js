@@ -21,7 +21,7 @@ export function normalizeMaxColumns(maxColumns) {
 // Lofi Girl occasionally restarts that stream under a new video id; if the
 // tile shows "Video unavailable", take the current id from youtube.com/@LofiGirl/streams.
 export const sampleStreams = [
-	{ platform: "twitch", channelName: "hasanabi", title: "HasanAbi" },
+	{ platform: "twitch", channelName: "caseoh_", title: "CaseOh" },
 	{ platform: "twitch", channelName: "zackrawrr", title: "zackrawrr" },
 	{ platform: "twitch", channelName: "jynxzi", title: "Jynxzi" },
 	{ platform: "twitch", channelName: "kaicenat", title: "Kai Cenat" },
